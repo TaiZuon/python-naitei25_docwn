@@ -1,0 +1,29 @@
+{% load i18n %}
+
+<!-- Modal xác nhận xóa comment -->
+<div class="modal fade" id="deleteCommentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{% trans "Xác nhận xóa" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Đóng' %}"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-3">{% trans "Bạn có chắc chắn muốn xóa bình luận này không?" %}</p>
+        <div class="text-muted small">
+          <i class="fas fa-info-circle me-1"></i>
+          {% trans "Hành động này không thể hoàn tác." %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          {% trans "Hủy" %}
+        </button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteCommentBtn">
+          <i class="fas fa-trash me-1"></i>
+          {% trans "Xóa bình luận" %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

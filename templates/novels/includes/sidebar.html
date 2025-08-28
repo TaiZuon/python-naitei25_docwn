@@ -16,7 +16,7 @@
       <div class="group-header">
         <img src="{{ novel.created_by.profile.get_avatar }}" alt="Avatar">
         <span class="group-user">
-          {{ novel.created_by.username }}
+          <a href="{% url 'accounts:profile' novel.created_by.username %}" class="text-decoration-none">{{ novel.created_by.username }}</a>
           {% if novel.is_anonymous %}
             <span class="badge badge-secondary ms-1" title="{% trans 'Tiểu thuyết này đăng ẩn người đăng' %}">
               <i class="bx bx-hide"></i> {% trans "Ẩn danh" %}
@@ -27,7 +27,7 @@
       <div class="group-body">
         <p class="group-label">{% trans "Người đăng" %}</p>
         <p class="group-name">
-          {{ novel.created_by.username }}
+          <a href="{% url 'accounts:profile' novel.created_by.username %}" class="text-decoration-none">{{ novel.created_by.username }}</a>
           {% if novel.is_anonymous %}
             <small class="text-muted d-block">
               <i class="bx bx-info-circle"></i> {% trans "Hiển thị ẩn danh với người khác" %}

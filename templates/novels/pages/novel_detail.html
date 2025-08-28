@@ -7,12 +7,14 @@
 <link rel="stylesheet" href="{% static 'novels/css/novel.detail.css' %}">
 <link rel="stylesheet" href="{% static 'novels/css/fontawesome.all.min.css' %}">
 <link rel="stylesheet" href="{% static 'interactions/css/comments.css' %}">
+<link rel="stylesheet" href="{% static 'interactions/css/mentions.css' %}">
 <link rel="stylesheet" href="{% static 'interactions/css/reviews.css' %}">
 <link rel="stylesheet" href="{% static 'interactions/css/reviews.dark.css' %}">
 
 <script src="{% static 'novels/js/jquery.min.js' %}"></script>
-<script src="{% static 'interactions/js/comment.load.js' %}"></script>
 <script src="{% static 'interactions/js/comment.reply.js' %}"></script>
+<script src="{% static 'interactions/js/comment.mentions.js' %}"></script>
+<script src="{% static 'interactions/js/comment.collapse.js' %}"></script>
 <script src="{% static 'interactions/js/report_comment.js' %}"></script>
 <script src="{% static 'interactions/js/comment_pagination.js' %}"></script>
 <script src="{% static 'interactions/js/reviews.js' %}"></script>
@@ -57,4 +59,7 @@
   </div>
 
   {% include "novels/includes/toc_popup.html" %}
+  
+  <!-- Include delete comment confirmation modal -->
+  {% include "interactions/includes/delete_comment_modal.html" %}
 {% endblock %}

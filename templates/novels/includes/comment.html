@@ -13,7 +13,7 @@
       <div class="comment-footer">
         <div class="comment-user">
           <img src="{{ c.avatar }}" class="comment-avatar">
-          <span class="comment-username">{{ c.username }}</span>
+          <a href="{% url 'accounts:profile' c.username %}" class="comment-username text-decoration-none">{{ c.username }}</a>
         </div>
         <span class="comment-time">{{ c.time }}</span>
       </div>

@@ -55,6 +55,14 @@
       <strong>{% trans "Tình trạng:" %}</strong>
       {{ novel.get_progress_status_display }}
     </p>
+    
+    {% if novel.created_by and not novel.is_anonymous %}
+    <p>
+      <strong>{% trans "Đăng bởi:" %}</strong>
+      <a href="{% url 'accounts:profile' novel.created_by.username %}" class="text-decoration-none">{{ novel.created_by.get_name }}</a>
+    </p>
+    {% endif %}
+    
     {% if is_owner%}
         <span class="novel-status {{ novel.approval_status|status_class }}">
           <i class="bx {{ novel.approval_status|status_icon }}"></i>

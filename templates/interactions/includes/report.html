@@ -1,5 +1,6 @@
 {% load i18n %}
 
+{% if user.is_authenticated %}
 <button type="button"
         class="btn btn-link btn-sm text-warning ms-2"
         data-bs-toggle="modal"
@@ -21,18 +22,31 @@
             <h5 class="modal-title">{% trans "Báo cáo bình luận" %}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <div class="mb-3">
-            {{ report_form.reason.label_tag }}
-            {{ report_form.reason }}
+        <div class="modal-body p-4">
+            <div class="mb-3">
+                <label class="form-label" for="{{ report_form.reason.id_for_label }}">
+                    {{ report_form.reason.label }}
+                </label>
+                {{ report_form.reason }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ report_form.description.id_for_label }}">
+                    {{ report_form.description.label }}
+                </label>
+                {{ report_form.description }}
+            </div>
         </div>
-        <div class="mb-3">
-            {{ report_form.description.label_tag }}
-            {{ report_form.description }}
-        </div>
-        <div class="modal-footer border-top">
-            <button type="submit" class="btn btn-danger">{% trans "Gửi báo cáo" %}</button>
+        <div class="modal-footer border-top px-4 py-3">
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                {% trans "Hủy" %}
+            </button>
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-flag me-1"></i>
+                {% trans "Gửi báo cáo" %}
+            </button>
         </div>
         </form>
     </div>
     </div>
 </div>
+{% endif %}

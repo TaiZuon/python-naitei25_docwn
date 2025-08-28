@@ -8,6 +8,16 @@ $(document).ready(function () {
             type: "GET",
             success: function (data) {
                 container.html(data.html);
+                
+                // Reinitialize mentions functionality after loading new content
+                if (window.commentMentions) {
+                    window.commentMentions.init();
+                }
+                
+                // Reinitialize collapse functionality after loading new content
+                if (window.commentCollapse) {
+                    window.commentCollapse.reinitialize();
+                }
             },
             error: function (xhr) {
                 console.error("Error loading comments:", xhr);

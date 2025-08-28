@@ -66,3 +66,33 @@ class Comment(models.Model):
     def get_replies(self):
         """Lấy tất cả replies của comment này"""
         return self.replies.filter(is_active=True).order_by('created_at')
+    
+    def get_depth(self):
+        """Tính độ sâu của comment trong cây phân cấp"""
+        depth = 0
+        current = self.parent_comment
+        while current is not None:
+            depth += 1
+            current = current.parent_comment
+        return depth
+    
+    def get_total_descendants(self):
+        """Đếm tổng số descendants (replies + replies của replies + ...)"""
+        total = 0
+        direct_replies = self.get_replies()
+        for reply in direct_replies:
+            total += 1  # Count the direct reply
+            total += reply.get_total_descendants()  # Count all its descendants
+        return total
+    
+    def should_show_collapse_button(self):
+        """Kiểm tra có nên hiện nút collapse không"""
+        # Show collapse button for ALL comments that have any replies
+        total_descendants = self.get_total_descendants()
+        return total_descendants > 0
+    
+    def should_auto_collapse(self):
+        """Kiểm tra có nên tự động collapse không"""
+        # Auto-collapse ALL comments that have any replies
+        total_descendants = self.get_total_descendants()
+        return total_descendants > 0

@@ -8,6 +8,6 @@ class ReportForm(forms.ModelForm):
         model = Report
         fields = ["reason", "description"]
         widgets = {
-            "reason": forms.Select(attrs={"class": "form-selectt bg-body text-body"}),
+            "reason": forms.Select(attrs={"class": "form-select bg-body text-body"}),
             "description": forms.Textarea(attrs={"class": "form-control bg-body text-body", "rows": TEXTAREA_ROWS}),
         }

@@ -30,7 +30,11 @@
                     <select class="form-select d-inline-block w-auto ms-2" name="sort">
                         <option value="">{% trans "Mặc định" %}</option>
                         <option value="updated" {% if filter_sort == 'updated' %}selected{% endif %}>{% trans "Ngày cập nhật" %}</option>
+                        <option value="created" {% if filter_sort == 'created' %}selected{% endif %}>{% trans "Ngày tạo" %}</option>
                         <option value="rating" {% if filter_sort == 'rating' %}selected{% endif %}>{% trans "Đánh giá" %}</option>
+                        <option value="views" {% if filter_sort == 'views' %}selected{% endif %}>{% trans "Lượt xem" %}</option>
+                        <option value="favorites" {% if filter_sort == 'favorites' %}selected{% endif %}>{% trans "Yêu thích" %}</option>
+                        <option value="name" {% if filter_sort == 'name' %}selected{% endif %}>{% trans "Tên A-Z" %}</option>
                     </select>
                 </div>
 
@@ -71,20 +75,20 @@
                         <select class="form-select" name="status">
                             <option value="">{% trans "Tất cả" %}</option>
                             <option 
-                                value="{{ ProgressStatus.ONGOING.value }}"
-                                {% if filter_status == ProgressStatus.ONGOING.value %}
+                                value="{{ PROGRESS_ONGOING }}"
+                                {% if filter_status == PROGRESS_ONGOING %}
                                 selected{% endif %}>
                                 {% trans "Đang tiến hành" %}
                             </option>
                             <option
-                                value="{{ ProgressStatus.SUSPEND.value }}"
-                                {% if filter_status == ProgressStatus.SUSPEND.value %}
+                                value="{{ PROGRESS_SUSPEND }}"
+                                {% if filter_status == PROGRESS_SUSPEND %}
                                 selected{% endif %}>
                                 {% trans "Tạm ngưng" %}
                             </option>
                             <option
-                                value="{{ ProgressStatus.COMPLETED.value }}"
-                                {% if filter_status == ProgressStatus.COMPLETED.value %}
+                                value="{{ PROGRESS_COMPLETED }}"
+                                {% if filter_status == PROGRESS_COMPLETED %}
                                 selected{% endif %}>
                                 {% trans "Hoàn thành" %}
                             </option>

@@ -476,15 +476,21 @@ class Command(BaseCommand):
                 # Create chapters for this volume
                 chapter_count = random.randint(max(1, min(3, avg_chapters_per_novel)), max(avg_chapters_per_novel, 5))
                 
+                # Determine how many chapters in this volume should be approved (in order)
+                approved_chapters_count = random.randint(0, chapter_count)
+                
                 for chap_num in range(1, chapter_count + 1):
+                    # Chapter is approved only if all previous chapters in the same volume are approved
+                    is_approved = chap_num <= approved_chapters_count
+                    
                     chapter = Chapter.objects.create(
                         volume=volume,
                         title=f"Chương {chap_num}: {self.get_chapter_title()} #{chapter_counter}",
                         position=chap_num,
                         word_count=0,  # Will be calculated from chunks
                         view_count=random.randint(0, novel.view_count),
-                        approved=random.choice([True, True, True, False]),
-                        is_hidden=random.choice([False, False, False, True])
+                        approved=is_approved,
+                        is_hidden=random.choice([False, False, False, True]) if is_approved else False
                     )
                     chapter_counter += 1
                     

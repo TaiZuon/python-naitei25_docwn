@@ -1,25 +1,90 @@
 {% load i18n %}
-<li id="comment-{{ comment.id }}" class="mb-2">
+{% load mention_tags %}
+
+{% comment %}
+Only show 2 levels of visual indentation max
+Level 0: Top-level comments (in main template)
+Level 1: First level replies (show with indent)
+Level 2+: Deep replies (show without extra indent, but with collapse feature)
+{% endcomment %}
+
+<li id="comment-{{ comment.id }}" class="mb-2 comment-item" data-depth="{{ comment.get_depth }}">
   <div class="d-flex">
     <div class="flex-shrink-0">
       <img src="{{ comment.user.profile.get_avatar }}" alt="Avatar" class="rounded-circle me-2">
     </div>
     <div class="flex-grow-1">
       <div class="bg-body border p-2 rounded shadow-sm">
-        <div class="d-flex justify-content-between">
-          <strong>{{ comment.user.username }}</strong>
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="d-flex align-items-center">
+            <strong><a href="{% url 'accounts:profile' comment.user.username %}" class="text-decoration-none">{{ comment.user.username }}</a></strong>
+            {% if comment.user == comment.novel.created_by %}
+              <span class="badge bg-primary ms-2 small">{% trans "Người đăng" %}</span>
+            {% endif %}
+            {% if comment.get_depth >= 2 %}
+              <span class="badge bg-secondary ms-2 small">{% trans "Trả lời" %}</span>
+            {% endif %}
+          </div>
           <span class="text-muted small">{{ comment.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
         </div>
-        <p class="mb-1">{{ comment.content }}</p>
-        {% if comment.user == user %}
-          <button type="button"
-                  data-id="{{ comment.id }}"
-                  data-url="{% url 'interactions:delete_comment' comment.id %}" 
-                  class="btn btn-link btn-sm text-danger delete-btn">
-            {% trans "Xóa" %}
-          </button>
-        {% endif %}
+        <p class="mb-1">{{ comment.content|highlight_mentions }}</p>
+        
+        <div class="d-flex mt-2">
+          {% if user.is_authenticated %}
+            <button class="btn btn-link btn-sm text-decoration-none reply-btn" 
+                    data-id="{{ comment.id }}" 
+                    data-username="{{ comment.user.username }}"
+                    data-current-user="{{ user.username }}">
+              {% trans "Trả lời" %}
+            </button>
+          {% endif %}
+          {% if comment.user == user %}
+            <button type="button"
+                    data-id="{{ comment.id }}"
+                    data-url="{% url 'interactions:delete_comment' comment.id %}" 
+                    class="btn btn-link btn-sm text-danger delete-btn ms-2">
+              {% trans "Xóa" %}
+            </button>
+          {% else %}
+            {% include "interactions/includes/report.html" with comment=comment report_form=report_form %}
+          {% endif %}
+          
+          {% comment %} Add collapse button for comments with many replies {% endcomment %}
+          {% if comment.should_show_collapse_button %}
+            <button class="btn btn-link btn-sm text-muted collapse-replies-btn ms-2" 
+                    data-target="replies-{{ comment.id }}"
+                    data-collapsed="true">
+              <i class="fas fa-chevron-up"></i>
+              <span class="collapse-text">{% trans "Hiện" %} {{ comment.get_total_descendants }} {% trans "trả lời" %}</span>
+            </button>
+          {% endif %}
+        </div>
       </div>
+      
+      <!-- Form reply ẩn -->
+      <form method="post"
+            action="{% url 'interactions:add_comment' novel_slug %}"
+            class="reply-form mt-2 d-none comment-form"
+            id="reply-form-{{ comment.id }}">
+        {% csrf_token %}
+        <textarea name="content" rows="2" class="form-control mb-1"
+                  placeholder="{% trans 'Nhập trả lời...' %}"></textarea>
+        <input type="hidden" name="parent_comment_id" value="{{ comment.id }}">
+        <button type="submit" class="btn btn-primary btn-sm">{% trans "Đăng" %}</button>
+      </form>
+
+      <!-- Nested Replies with limited visual indentation -->
+      {% if comment.get_replies %}
+        <div class="replies-container mt-2 collapsed" 
+             id="replies-{{ comment.id }}" 
+             style="display: none;">
+          <ul class="list-unstyled {% if comment.get_depth == 0 %}ms-4{% endif %}">
+            {% for reply in comment.get_replies %}
+              {% include "interactions/includes/reply.html" with comment=reply %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
     </div>
   </div>
 </li>

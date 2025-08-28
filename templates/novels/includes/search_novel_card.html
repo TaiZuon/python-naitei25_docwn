@@ -23,11 +23,15 @@
                         <i class="bx bx-user"></i>
                         <span>{{ novel.author.name }}</span>
                     </div>
-                {% endif %}
+                {% endif %} 
                 <div class="stats">
                     <span class="views">
                         <i class="bx bx-show"></i>
                         {{ novel.view_count }}
+                    </span>
+                    <span class="likes">
+                        <i class="bx bx-heart"></i>
+                        {{ novel.favorite_count }}
                     </span>
                     <span class="rating">
                         <i class="bx bx-star"></i>

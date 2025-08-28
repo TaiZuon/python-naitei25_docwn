@@ -26,7 +26,7 @@
         {% for user in page_obj %}
         <tr>
           <td class="text-center align-middle">{{ forloop.counter|add:page_obj.start_index|add:"-1" }}</td>
-          <td class="text-center align-middle">{{ user.username }}</td>
+          <td class="text-center align-middle"><a href="{% url 'accounts:profile' user.username %}" class="text-decoration-none">{{ user.username }}</a></td>
           <td class="text-center align-middle">{{ user.email }}</td>
           <td class="text-center align-middle">{{ user.date_joined|date:DATE_FORMAT_DMY }}</td>
           <td class="text-center align-middle">

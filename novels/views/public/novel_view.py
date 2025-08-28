@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.http import Http404, JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Q
 from novels.models import Novel, Tag, novel
 from novels.models.reading_favorite import Favorite
 from novels.services import NovelService
@@ -270,14 +271,24 @@ def search_novels(request):
     sort = request.GET.get('sort', '').strip()
     page = request.GET.get('page', DEFAULT_PAGE_NUMBER)
 
+    # Start with approved novels only
     novels = Novel.objects.filter(
-    approval_status=ApprovalStatus.APPROVED.value,
-    deleted_at__isnull=True
+        approval_status=ApprovalStatus.APPROVED.value,
+        deleted_at__isnull=True
     )
 
+    # Apply search query
     if query:
-        novels = NovelService.search_novels(query)
+        novels = novels.filter(
+            Q(name__icontains=query) |
+            Q(summary__icontains=query) |
+            Q(author__name__icontains=query) |
+            Q(artist__name__icontains=query) |
+            Q(other_names__icontains=query) |
+            Q(tags__name__icontains=query)
+        ).distinct()
 
+    # Apply filters
     if tags_selected:
         for tag_slug in tags_selected:
             novels = novels.filter(tags__slug=tag_slug)
@@ -287,19 +298,32 @@ def search_novels(request):
         novels = novels.filter(artist__name__icontains=artist)
     if status:
         novels = novels.filter(progress_status=status)
-    if query:
-        if sort == 'updated':
-            novels = novels.order_by('-updated_at')
-        elif sort == 'rating':
-            novels = novels.order_by('-rating_avg')
-    else:
+    
+    # Apply sorting (improved with more options)
+    if sort == 'updated':
+        novels = novels.order_by('-updated_at')
+    elif sort == 'rating':
+        novels = novels.order_by('-rating_avg')
+    elif sort == 'name':
+        novels = novels.order_by('name')
+    elif sort == 'favorites':
+        novels = novels.order_by('-favorite_count')
+    elif sort == 'views':
         novels = novels.order_by('-view_count')
+    elif sort == 'created':
+        novels = novels.order_by('-created_at')
+    else:
+        # Default sort by view count for search results, by created_at for no query
+        if query:
+            novels = novels.order_by('-view_count')
+        else:
+            novels = novels.order_by('-created_at')
 
-    novels = novels.select_related('author', 'artist').prefetch_related('tags').distinct()
+    novels = novels.select_related('author', 'artist', 'created_by').prefetch_related('tags').distinct()
 
     # Add pagination
     from django.core.paginator import Paginator
-    paginator = Paginator(novels, NOVEL_PER_PAGE)
+    paginator = Paginator(novels, NOVEL_PER_PAGE - 1)
     page_obj = paginator.get_page(page)
 
     for novel in page_obj:
@@ -319,6 +343,7 @@ def search_novels(request):
     context = {
         'novels': page_obj.object_list,
         'page_obj': page_obj,
+        'is_paginated': page_obj.has_other_pages(),
         'query': query,
         'tags_selected': tags_selected,
         'filter_author': author,
@@ -332,6 +357,10 @@ def search_novels(request):
         'PAGINATION_PAGE_RANGE': PAGINATION_PAGE_RANGE,
         'pagination_start': pagination_start,
         'pagination_end': pagination_end,
+        # Add ProgressStatus values for the template
+        'PROGRESS_ONGOING': ProgressStatus.ONGOING.value,
+        'PROGRESS_SUSPEND': ProgressStatus.SUSPEND.value,
+        'PROGRESS_COMPLETED': ProgressStatus.COMPLETED.value,
     }
     
     return render(request, 'novels/pages/search_results.html', context)

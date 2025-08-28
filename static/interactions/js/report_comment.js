@@ -24,7 +24,10 @@ $(document).on("submit", ".report-form", function (e) {
       $form.find("button[type=submit]").prop("disabled", true);
     },
     error: function (xhr) {
-      if (xhr.status === 400) {
+      if (xhr.status === 302) {
+        // Redirect to login page if not authenticated
+        window.location.href = "/accounts/login/?next=" + encodeURIComponent(window.location.pathname);
+      } else if (xhr.status === 400) {
                 // lấy message trả về từ view
                 let msg = gettext("Bạn đã báo cáo bình luận này rồi.");
                 try {

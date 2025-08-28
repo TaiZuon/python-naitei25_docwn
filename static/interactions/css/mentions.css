@@ -1,0 +1,74 @@
+/* Comment mention styles */
+.mention-dropdown {
+    position: absolute;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    min-width: 200px;
+}
+
+.mention-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    user-select: none;
+    position: relative;
+}
+
+.mention-item:hover {
+    background-color: #f8f9fa;
+}
+
+.mention-item.active {
+    background-color: #007bff;
+    color: white;
+}
+
+.mention-item:last-child {
+    border-bottom: none;
+}
+
+.mention-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.mention-username {
+    font-weight: 500;
+}
+
+.mention-highlight {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 500;
+}
+
+/* Dark mode support */
+.bg-dark .mention-dropdown {
+    background: #2b3035;
+    border-color: #495057;
+    color: white;
+}
+
+.bg-dark .mention-item {
+    border-color: #495057;
+}
+
+.bg-dark .mention-item:hover {
+    background-color: #495057;
+}
+
+.bg-dark .mention-highlight {
+    background-color: #1976d2;
+    color: white;
+}

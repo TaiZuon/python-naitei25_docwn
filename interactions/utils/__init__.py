@@ -1,1 +1,2 @@
 from .format_notification import format_notification
+from .mention_processor import MentionProcessor

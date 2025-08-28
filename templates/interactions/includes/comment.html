@@ -7,7 +7,7 @@
     <div class="flex-grow-1">
       <div class="bg-body-secondary p-3 rounded shadow-sm">
         <div class="d-flex justify-content-between">
-          <strong>{{ comment.user.username }}</strong>
+          <strong><a href="{% url 'accounts:profile' comment.user.username %}" class="text-decoration-none">{{ comment.user.username }}</a></strong>
           <span class="text-muted small">{{ comment.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
         </div>
         <p class="mb-1">{{ comment.content }}</p>

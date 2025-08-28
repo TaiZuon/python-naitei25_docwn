@@ -23,6 +23,9 @@
         {% if query %}
             {% if novels %}
                 {% include "novels/includes/search_results_grid.html" with novels=novels SUMMARY_TRUNCATE_WORDS=SUMMARY_TRUNCATE_WORDS DEFAULT_RATING_AVERAGE=DEFAULT_RATING_AVERAGE %}
+                
+                <!-- Pagination Controls -->
+                {% include 'novels/includes/_generic_pagination.html' with pagination_label="kết quả tìm kiếm" object_name="tiểu thuyết" %}
             {% else %}
                 {% include "novels/includes/search_no_results.html" with query=query %}
             {% endif %}
@@ -31,6 +34,9 @@
         <!-- Popular Novels Section (when no search query) -->
         {% if not query %}
             {% include "novels/includes/search_popular_novels.html" %}
+            
+            <!-- Pagination Controls for Popular Novels -->
+            {% include 'novels/includes/_generic_pagination.html' with pagination_label="tiểu thuyết phổ biến" object_name="tiểu thuyết" %}
         {% endif %}
     </div>
 </div>
