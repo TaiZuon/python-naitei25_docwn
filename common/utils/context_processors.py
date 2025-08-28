@@ -1,4 +1,4 @@
-from constants import UserRole, DATE_FORMAT_DMY, DATE_FORMAT_DMYHI
+from constants import UserRole, DATE_FORMAT_DMY, DATE_FORMAT_DMYHI, ApprovalStatus
 from novels.models.reading_favorite import Favorite
 
 def user_context(request):
@@ -6,7 +6,12 @@ def user_context(request):
     
     if request.user.is_authenticated:
         user_profile = getattr(request.user, 'profile', None)
-        favorites = Favorite.objects.filter(user=request.user).select_related("novel")
+        
+        # Filter favorites to only include approved novels or user's own novels
+        from django.db.models import Q
+        favorites = Favorite.objects.filter(user=request.user).select_related("novel").filter(
+            Q(novel__approval_status=ApprovalStatus.APPROVED.value) | Q(novel__created_by=request.user)
+        )
         user_like_novel_count = favorites.count()
         # Get user's novel count
         novel_count = 0

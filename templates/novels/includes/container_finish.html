@@ -9,7 +9,7 @@
   <div class="finish_novels">
     {% for card in finish_novels %} {% include 'novels/includes/card2.html' %}
     {% endfor %}
-    <a class="more__card" href="/novels/finished">
+    <a class="more__card" href="{% url 'novels:finish_novels' %}">
       <img
         src="{% static 'novels/images/more.png' %}"
         alt="Book Cover"

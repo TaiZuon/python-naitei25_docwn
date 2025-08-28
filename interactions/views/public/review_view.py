@@ -1,6 +1,7 @@
 import json
 from http import HTTPStatus
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 from django.urls import reverse
@@ -156,14 +157,29 @@ def edit_review(request, novel_slug, review_id):
                 "message": _(f"Nội dung đánh giá không được vượt quá {MAX_LENGTH_REVIEW_CONTENT} ký tự."),
             }, status=HTTPStatus.BAD_REQUEST)
             
+        # Notify novel author when review is edited (for both regular users and admins)
+        novel = Novel.objects.get(slug=novel_slug)
+        redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + "#reviews-section"
+        
         if user.role == UserRole.WEBSITE_ADMIN.value:
-            novel = Novel.objects.get(slug=novel_slug)
-            redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + "#reviews-section"
+            # Admin edit notification
             NotificationService.create_notification(
                 user=novel.created_by,
-                title=_("Chinh sửa đánh giá"),
+                title=_("Đánh giá đã được chỉnh sửa bởi quản trị viên"),
                 content=_("Đánh giá của bạn trên tiểu thuyết '%s' đã được chỉnh sửa bởi quản trị viên.") % novel.name,
-                notification_type=NotificationTypeChoices.REVIEW,
+                notification_type=NotificationTypeChoices.EDIT,
+                redirect_url=redirect_url
+            )
+        elif user != novel.created_by:
+            # Regular user edit notification to novel author
+            NotificationService.create_notification(
+                user=novel.created_by,
+                title=_("Đánh giá đã được chỉnh sửa"),
+                content=_("Đánh giá của %(user)s cho tiểu thuyết '%(novel)s' đã được cập nhật.") % {
+                    'user': user.username,
+                    'novel': novel.name
+                },
+                notification_type=NotificationTypeChoices.EDIT,
                 redirect_url=redirect_url
             )
 
@@ -200,16 +216,32 @@ def delete_review(request, novel_slug, review_id):
     """Xóa review"""
     user = request.user
     
+    # Get novel info (review already validated by decorator)
+    novel = get_object_or_404(Novel, slug=novel_slug)
+    redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + "#reviews-section"
+    
     ReviewService.delete_review(novel_slug, review_id)
     
+    # Notify novel author when review is deleted
     if user.role == UserRole.WEBSITE_ADMIN.value:
-        novel = Novel.objects.get(slug=novel_slug)
-        redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + "#reviews-section"
+        # Admin deletion notification
         NotificationService.create_notification(
             user=novel.created_by,
-            title=_("Xóa đánh giá"),
+            title=_("Đánh giá đã bị xóa bởi quản trị viên"),
             content=_("Đánh giá của bạn trên tiểu thuyết '%s' đã bị xóa bởi quản trị viên.") % novel.name,
-            notification_type=NotificationTypeChoices.REVIEW,
+            notification_type=NotificationTypeChoices.DELETE,
+            redirect_url=redirect_url
+        )
+    elif user != novel.created_by:
+        # Regular user deletion notification to novel author
+        NotificationService.create_notification(
+            user=novel.created_by,
+            title=_("Đánh giá đã được xóa"),
+            content=_("%(user)s đã xóa đánh giá trên tiểu thuyết '%(novel)s'.") % {
+                'user': user.username,
+                'novel': novel.name
+            },
+            notification_type=NotificationTypeChoices.DELETE,
             redirect_url=redirect_url
         )
         

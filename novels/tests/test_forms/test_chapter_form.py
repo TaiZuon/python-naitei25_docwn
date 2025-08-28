@@ -351,7 +351,12 @@ class ChapterFormEdgeCaseTests(ChapterFormTestCase):
         form = ChapterForm(novel=self.novel, data=form_data)
         
         self.assertFalse(form.is_valid())
-        self.assertIn('Select a valid choice', str(form.errors))
+        # Check for the Vietnamese error message or the English one
+        error_message = str(form.errors)
+        self.assertTrue(
+            'Select a valid choice' in error_message or 
+            'Hãy chọn một lựa chọn hợp lệ' in error_message
+        )
     
     @patch('novels.utils.ChunkManager.create_html_chunks_for_chapter')
     def test_html_chunker_integration(self, mock_chunk):

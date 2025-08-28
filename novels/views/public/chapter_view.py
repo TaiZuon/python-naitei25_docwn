@@ -17,12 +17,13 @@ from novels.models.volume import Volume
 from django.urls import reverse
 from asgiref.sync import async_to_sync
 from novels.services import ChapterService, ReadingService
+from novels.services.view_tracking_service import ViewTrackingService
 from novels.forms import ChapterForm
 from constants import (
     MAX_LIMIT_CHUNKS, START_POSITION_DEFAULT, PROGRESS_DEFAULT,
     DATE_FORMAT_DMY, ApprovalStatus,
     NotificationTypeChoices,
-    UserRole
+    UserRole, VIEW_COUNT_SESSION_TIMEOUT
 )
 from common.decorators import require_active_novel
 
@@ -30,6 +31,11 @@ from common.decorators import require_active_novel
 def chapter_detail_view(request, novel_slug, chapter_slug):
     """Chapter detail view with lazy loading"""
     chapter = ChapterService.get_chapter_for_user(chapter_slug, novel_slug, request.user)
+    
+    # Increment novel view count when user actually reads content (chapters)
+    # This represents actual engagement rather than just browsing the novel page
+    novel = chapter.volume.novel
+    ViewTrackingService.increment_novel_view_count(request, novel)
     
     initial_chunks = chapter.chunks.filter(
         position__lte=MAX_LIMIT_CHUNKS
@@ -146,7 +152,7 @@ def chapter_add_view(request, novel_slug):
         if form.is_valid():
             chapter = form.save()
             
-            admins = User.objects.filter(role=UserRole.ADMIN.value)
+            admins = User.objects.filter(role=UserRole.WEBSITE_ADMIN.value)
             for admin in admins:
                 Notification.objects.create(
                     user=admin,

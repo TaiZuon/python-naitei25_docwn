@@ -1,22 +1,15 @@
 $(document).ready(function () {
-  const novelLabels = [];
-  const novelData = [];
-  const today = new Date();
-
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const label = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
-    novelLabels.push(label);
-    novelData.push(Math.floor(Math.random() * 10)); 
-  }
+  // Use real data from the backend instead of fake random data
+  const chartLabels = window.chartLabels || [];
+  const userData = window.userData || [];
+  const novelData = window.novelData || [];
 
   const $novelCtx = $('#novelChart');
   if ($novelCtx.length) {
     const novelChart = new Chart($novelCtx[0].getContext('2d'), {
       type: 'line',
       data: {
-        labels: novelLabels,
+        labels: chartLabels,
         datasets: [{
           label: 'Số tiểu thuyết mới',
           data: novelData,
@@ -34,6 +27,9 @@ $(document).ready(function () {
           },
           y: {
             beginAtZero: true,
+            ticks: {
+              stepSize: 1
+            },
             title: {
               display: true,
               text: 'Số lượng'
@@ -49,12 +45,12 @@ $(document).ready(function () {
     const userChart = new Chart($userCtx[0].getContext('2d'), {
       type: 'bar',
       data: {
-        labels: window.chartLabels || [],
+        labels: chartLabels,
         datasets: [{
-          label: 'Số lượng người dùng',
-          data: window.chartData || [],
-          backgroundColor: 'rgba(54, 162, 235, 0.6)',
-          borderColor: 'rgba(54, 162, 235, 1)',
+          label: 'Số lượng người dùng mới',
+          data: userData,
+          backgroundColor: 'rgba(75, 192, 192, 0.6)',
+          borderColor: 'rgba(75, 192, 192, 1)',
           borderWidth: 1
         }]
       },

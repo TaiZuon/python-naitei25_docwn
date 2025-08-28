@@ -284,6 +284,17 @@ class TestEditReviewView(TestCase):
             password='testpass123'
         )
         
+        # Create test novel
+        from novels.models import Novel
+        from constants import ApprovalStatus
+        self.novel = Novel.objects.create(
+            name='Test Novel',
+            slug=self.novel_slug,
+            summary='Test summary',
+            created_by=self.user,
+            approval_status=ApprovalStatus.APPROVED.value
+        )
+        
         # Mock review
         self.mock_review = Mock(spec=Review)
         self.mock_review.id = 1
@@ -463,6 +474,17 @@ class TestDeleteReviewView(TestCase):
             email='test@example.com',
             username='testuser',
             password='testpass123'
+        )
+
+        # Create test novel
+        from novels.models import Novel
+        from constants import ApprovalStatus
+        self.novel = Novel.objects.create(
+            name='Test Novel',
+            slug=self.novel_slug,
+            summary='Test summary',
+            created_by=self.user,
+            approval_status=ApprovalStatus.APPROVED.value
         )
 
         # Mock review

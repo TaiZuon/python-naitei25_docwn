@@ -1,6 +1,6 @@
 {% load i18n %}
 {% load static %}
-<a href="/novels/{{ card.slug }}" class="card3">
+<a href="{% url 'novels:novel_detail' novel_slug=card.slug %}" class="card3">
   <div class="card3-img-wrapper">
     {% if card.image_url %}
       <img

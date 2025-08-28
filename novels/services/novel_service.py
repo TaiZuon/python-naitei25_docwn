@@ -491,7 +491,13 @@ class FavoriteService:
 
 def get_liked_novels(user, page_number, per_page=MAX_LIKE_NOVELS_PAGE):
     favorites = Favorite.objects.filter(user=user).select_related("novel")
-    novels = [f.novel for f in favorites]
+    # Only include approved novels unless user is the owner
+    novels = []
+    for f in favorites:
+        novel = f.novel
+        # Show novel if it's approved OR if user is the owner
+        if novel.approval_status == ApprovalStatus.APPROVED.value or novel.created_by == user:
+            novels.append(novel)
 
     paginator = Paginator(novels, per_page)
     return paginator.get_page(page_number)
@@ -505,9 +511,13 @@ def get_liked_novels_filtered(user, search_query=None, tag_slugs=None, author=No
     novel_ids = favorites_queryset.values_list('novel_id', flat=True)
     
     # Start with novels that are in user's favorites
+    # Only include approved novels OR novels owned by the user
+    from django.db.models import Q
     novels_queryset = Novel.objects.filter(
         id__in=novel_ids,
         deleted_at__isnull=True
+    ).filter(
+        Q(approval_status=ApprovalStatus.APPROVED.value) | Q(created_by=user)
     ).select_related('author', 'artist').prefetch_related('tags')
     
     # Apply filters using NovelFilterService

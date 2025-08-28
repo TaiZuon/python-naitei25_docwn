@@ -20,7 +20,42 @@ $(document).on("submit", ".report-form", function (e) {
     },
     success: function (resp) {
       $("#reportModal" + commentId).modal("hide");
-      alert(resp.message || gettext("Báo cáo thành công!"));
+      
+      // Create and show Django-style message
+      const messageHtml = `
+        <div class="alert alert-success alert-dismissible fade show" role="alert" style="position: relative; z-index: 9999; margin-top: 20px;">
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          <i class="bx bx-check-circle me-2"></i>
+          <div class="flex-grow-1">${resp.message || gettext("Báo cáo thành công!")}</div>
+        </div>
+      `;
+      
+      // Find or create messages container
+      let $messagesContainer = $('.messages-container');
+      
+      if ($messagesContainer.length === 0) {
+        $messagesContainer = $('<div class="messages-container" style="position: relative; z-index: 9999; padding: 20px 0;"></div>');
+        // Target the first container (messages display area)
+        let $targetContainer = $('.container.mt-5.pt-4').first();
+        if ($targetContainer.length === 0) {
+          $targetContainer = $('.main__container').first();
+        }
+        $targetContainer.append($messagesContainer);
+      }
+      
+      // Add message and auto-hide after 5 seconds
+      const $alert = $(messageHtml);
+      $messagesContainer.append($alert);
+      
+      // Scroll to the message to ensure it's visible
+      $('html, body').animate({
+        scrollTop: $messagesContainer.offset().top - 100
+      }, 500);
+      
+      setTimeout(() => {
+        $alert.alert('close');
+      }, 5000);
+      
       $form.find("button[type=submit]").prop("disabled", true);
     },
     error: function (xhr) {

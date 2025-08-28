@@ -31,17 +31,16 @@ class NotificationService:
             'type': notification_type,
         }
         
-        if redirect_url:
-            notification_data.update({
-                'redirect_url': redirect_url
-            })
+        # Only add redirect_url if it's not None and not empty
+        if redirect_url and redirect_url.strip():
+            notification_data['redirect_url'] = redirect_url
             
         notification = Notification.objects.create(**notification_data)
             
         async_to_sync(send_notification_to_user)(
             user_id=user.id,
             notification=notification,
-            redirect_url=redirect_url
+            redirect_url=redirect_url if redirect_url and redirect_url.strip() else None
         )
         
         return notification

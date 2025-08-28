@@ -7,7 +7,7 @@
       <p class="mt-3">{% trans "Nổi bật" %}</p>
     </a>
     <a href="#" class="trend__novel__type__a">{% trans "Top tháng" %}</a>
-    <a href="/novels/most-read/" class="trend__novel__type__a">
+    <a href="{% url 'novels:most_read_novels' %}" class="trend__novel__type__a">
       {% trans "Toàn t/gian" %}
     </a>
   </div>

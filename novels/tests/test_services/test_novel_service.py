@@ -194,7 +194,7 @@ class NovelServiceUpdateTests(NovelServiceTestCase):
             username='admin',
             email='admin@example.com',
             password='password123',
-            role=UserRole.ADMIN.value
+            role=UserRole.WEBSITE_ADMIN.value
         )
         
         update_data = {'name': 'Admin Updated Novel'}
@@ -213,7 +213,7 @@ class NovelServiceApprovalTests(NovelServiceTestCase):
             username='admin',
             email='admin@example.com',
             password='password123',
-            role=UserRole.ADMIN.value
+            role=UserRole.WEBSITE_ADMIN.value
         )
         
         self.novel = Novel.objects.create(
@@ -483,7 +483,7 @@ class NovelServiceDeleteTests(NovelServiceTestCase):
             username='admin',
             email='admin@example.com',
             password='password123',
-            role=UserRole.ADMIN.value
+            role=UserRole.WEBSITE_ADMIN.value
         )
     
     def test_soft_delete_novel_by_owner(self):

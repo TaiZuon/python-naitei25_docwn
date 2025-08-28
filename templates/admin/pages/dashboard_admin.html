@@ -5,12 +5,34 @@
 {% endblock %} {% block content %}
 <div class="container mt-4">
   <h2 class="mb-4">{% trans "Dashboard Admin" %}</h2>
+  
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title">{% trans "Người dùng mới tháng này" %}</h5>
+          <h2>{{ total_users_this_month }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title">{% trans "Tiểu thuyết mới tháng này" %}</h5>
+          <h2>{{ total_novels_this_month }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   {% include 'admin/includes/chart.html' %}
   {% include 'admin/includes/dashboardTable.html' %}
   </div>
   <script>
     window.chartLabels = {{ labels|safe }};
-    window.chartData = {{ data|safe }};
+    window.userData = {{ user_data|safe }};
+    window.novelData = {{ novel_data|safe }};
   </script>
   <script src="{% static 'novels/js/dashboard.js' %}"></script>
 {% endblock %}

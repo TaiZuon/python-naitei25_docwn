@@ -8,16 +8,15 @@
     <title>{% block title %}{% trans "DocWN" %}{% endblock %}</title>
     <link href="{% static 'novels/css/bootstrap.min.css' %}" rel="stylesheet" />
     <link rel="stylesheet" href="{% static 'novels/css/theme.css' %}" />
+    <link rel="stylesheet" href="{% static 'novels/css/messages.css' %}" />
     <link rel="stylesheet" href="{% static 'novels/css/chapter_styles.css' %}" />
     {% block extra_css %}{% endblock %}
 </head>
 <body>
     <!-- Messages Display -->
-    {% if messages %}
-        <div class="container mt-3">
-            {% show_messages messages dismissible=True show_icons=False %}
-        </div>
-    {% endif %}
+    <div class="container mt-3">
+        {% include 'includes/messages.html' %}
+    </div>
     
     {% block content %}{% endblock %}
     

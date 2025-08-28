@@ -1,6 +1,14 @@
 body {
     display: flex;
-  }
+}
+
+/* Admin Messages Container - Position below navbar */
+.main__container .messages-container {
+    margin-top: 80px; /* Add space below navbar */
+    position: relative;
+    z-index: 1040; /* Below navbar but above content */
+}
+
 .bg-body-tertiary {
     background-color: #212529 !important;
     color: #fff;
@@ -55,6 +63,33 @@ transition: all ease 0.1s;
 font-size: 18px;
 }
 
+/* Admin Theme Toggle Button Styling */
+#toggleThemeBtn {
+  border: 1px solid #6c757d !important;
+  color: #adb5bd !important;
+  background: transparent !important;
+  padding: 0.375rem 0.75rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+#toggleThemeBtn:hover {
+  background-color: #495057 !important;
+  color: #f8f9fa !important;
+  border-color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] #toggleThemeBtn {
+  border-color: #495057 !important;
+  color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] #toggleThemeBtn:hover {
+  background-color: #6c757d !important;
+  color: #ffffff !important;
+  border-color: #adb5bd !important;
+}
+
 .btn-small-text{
   margin-left: -10px;
 }
@@ -69,6 +104,33 @@ font-size: 18px;
   font-size: 25px;
   gap: 10px
 }
+
+/* Notification Bell Styling */
+.notification-dropdown .btn {
+  color: #adb5bd !important;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.notification-dropdown .btn:hover {
+  background-color: #495057 !important;
+  color: #f8f9fa !important;
+}
+
+.notification-dropdown .btn i {
+  font-size: 1.5rem;
+}
+
+[data-bs-theme="dark"] .notification-dropdown .btn {
+  color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .notification-dropdown .btn:hover {
+  background-color: #6c757d !important;
+  color: #ffffff !important;
+}
+
 .bxs-bell-ring{
   color:#dab712;
   cursor: pointer

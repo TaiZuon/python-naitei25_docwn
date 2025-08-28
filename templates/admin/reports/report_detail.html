@@ -1,0 +1,264 @@
+{% extends "base_admin.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}
+    {% trans "Chi tiết báo cáo" %} #{{ report.id }}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4>{% trans "Chi tiết báo cáo" %} #{{ report.id }}</h4>
+                <a href="/admin/reports/" class="btn btn-outline-secondary">
+                    <i class="bx bx-arrow-back"></i> {% trans "Quay lại" %}
+                </a>
+            </div>
+
+            <div class="row">
+                <!-- Report Information -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">{% trans "Thông tin báo cáo" %}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "ID báo cáo" %}:</strong></div>
+                                <div class="col-sm-8">{{ report.id }}</div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "Người báo cáo" %}:</strong></div>
+                                <div class="col-sm-8">
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ report.user.profile.get_avatar }}" 
+                                             class="rounded-circle me-2" width="40" height="40" alt="Avatar">
+                                        <div>
+                                            <div class="fw-bold">{{ report.user.username }}</div>
+                                            <small class="text-muted">{{ report.user.email }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "Lý do báo cáo" %}:</strong></div>
+                                <div class="col-sm-8">
+                                    <span class="badge bg-info">{{ report.get_reason_display }}</span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "Trạng thái" %}:</strong></div>
+                                <div class="col-sm-8">
+                                    {% if report.status == 'PENDING' %}
+                                        <span class="badge bg-warning">{{ report.get_status_display }}</span>
+                                    {% elif report.status == 'RESOLVED' %}
+                                        <span class="badge bg-success">{{ report.get_status_display }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "Ngày tạo" %}:</strong></div>
+                                <div class="col-sm-8">{{ report.created_at|date:"d/m/Y H:i:s" }}</div>
+                            </div>
+
+                            {% if report.resolved_at %}
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "Ngày xử lý" %}:</strong></div>
+                                <div class="col-sm-8">{{ report.resolved_at|date:"d/m/Y H:i:s" }}</div>
+                            </div>
+                            {% endif %}
+
+                            {% if report.description %}
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>{% trans "Mô tả" %}:</strong></div>
+                                <div class="col-sm-8">
+                                    <div class="bg-light p-3 rounded">
+                                        {{ report.description|linebreaks }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reported Content -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">{% trans "Nội dung bị báo cáo" %}</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if report.comment %}
+                                <div class="d-flex align-items-start mb-3">
+                                    <img src="{{ report.comment.user.profile.get_avatar }}" 
+                                         class="rounded-circle me-3" width="50" height="50" alt="Avatar">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="mb-0">{{ report.comment.user.username }}</h6>
+                                            <small class="text-muted">{{ report.comment.created_at|date:"d/m/Y H:i" }}</small>
+                                        </div>
+                                        <div class="bg-light p-3 rounded">
+                                            {{ report.comment.content|linebreaks }}
+                                        </div>
+                                        {% if report.comment.novel %}
+                                            <small class="text-muted mt-2 d-block">
+                                                {% trans "Trong tiểu thuyết" %}: 
+                                                <a href="{% url 'novels:novel_detail' novel_slug=report.comment.novel.slug %}" target="_blank">
+                                                    {{ report.comment.novel.name }}
+                                                </a>
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% elif report.review %}
+                                <div class="d-flex align-items-start mb-3">
+                                    <img src="{{ report.review.user.profile.get_avatar }}" 
+                                         class="rounded-circle me-3" width="50" height="50" alt="Avatar">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="mb-0">{{ report.review.user.username }}</h6>
+                                            <small class="text-muted">{{ report.review.created_at|date:"d/m/Y H:i" }}</small>
+                                        </div>
+                                        <div class="mb-2">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= report.review.rating %}
+                                                    <i class="bx bxs-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="bx bx-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="ms-2">{{ report.review.rating }}/5</span>
+                                        </div>
+                                        <div class="bg-light p-3 rounded">
+                                            {{ report.review.content|linebreaks }}
+                                        </div>
+                                        {% if report.review.novel %}
+                                            <small class="text-muted mt-2 d-block">
+                                                {% trans "Đánh giá tiểu thuyết" %}: 
+                                                <a href="{% url 'novels:novel_detail' novel_slug=report.review.novel.slug %}" target="_blank">
+                                                    {{ report.review.novel.name }}
+                                                </a>
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                                        <!-- Actions -->
+                    {% if report.status == 'PENDING' %}
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">{% trans "Hành động" %}</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-success w-100" 
+                                            data-bs-toggle="modal" data-bs-target="#approveReportModal">
+                                        <i class="bx bx-check"></i> {% trans "Phê duyệt báo cáo" %}
+                                        <small class="d-block">{% trans "(Xóa nội dung)" %}</small>
+                                    </button>
+                                    <button type="button" class="btn btn-secondary w-100"
+                                            data-bs-toggle="modal" data-bs-target="#dismissReportModal">
+                                        <i class="bx bx-x"></i> {% trans "Bỏ qua báo cáo" %}
+                                        <small class="d-block">{% trans "(Giữ nguyên nội dung)" %}</small>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Report Confirmation Modal -->
+<div class="modal fade" id="approveReportModal" tabindex="-1" aria-labelledby="approveReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="approveReportModalLabel">
+                    <i class="bx bx-check-circle me-2"></i>
+                    {% trans "Xác nhận phê duyệt báo cáo" %}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning d-flex align-items-center" role="alert">
+                    <i class="bx bx-warning me-3 fs-4"></i>
+                    <div>
+                        <strong>{% trans "Cảnh báo:" %}</strong> {% trans "Hành động này không thể hoàn tác!" %}
+                    </div>
+                </div>
+                <p class="mb-3">{% trans "Bạn có chắc chắn muốn phê duyệt báo cáo này không?" %}</p>
+                <div class="bg-light p-3 rounded">
+                    <h6 class="fw-bold text-muted mb-2">{% trans "Những gì sẽ xảy ra:" %}</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-1"><i class="bx bx-trash text-danger me-2"></i>{% trans "Nội dung vi phạm sẽ bị xóa vĩnh viễn" %}</li>
+                        <li class="mb-1"><i class="bx bx-notification text-info me-2"></i>{% trans "Người đăng nội dung sẽ nhận được thông báo" %}</li>
+                        <li class="mb-0"><i class="bx bx-user-check text-success me-2"></i>{% trans "Người báo cáo sẽ được thông báo về kết quả" %}</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bx bx-x me-1"></i>{% trans "Hủy" %}
+                </button>
+                <form method="POST" action="/admin/reports/{{ report.id }}/resolve/" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="bx bx-check me-1"></i>{% trans "Phê duyệt báo cáo" %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dismiss Report Confirmation Modal -->
+<div class="modal fade" id="dismissReportModal" tabindex="-1" aria-labelledby="dismissReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title" id="dismissReportModalLabel">
+                    <i class="bx bx-x-circle me-2"></i>
+                    {% trans "Xác nhận bỏ qua báo cáo" %}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">{% trans "Bạn có chắc chắn muốn bỏ qua báo cáo này không?" %}</p>
+                <div class="bg-light p-3 rounded">
+                    <h6 class="fw-bold text-muted mb-2">{% trans "Những gì sẽ xảy ra:" %}</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-1"><i class="bx bx-shield-check text-success me-2"></i>{% trans "Nội dung được báo cáo sẽ được giữ nguyên" %}</li>
+                        <li class="mb-1"><i class="bx bx-check-circle text-primary me-2"></i>{% trans "Báo cáo được đánh dấu là đã xử lý" %}</li>
+                        <li class="mb-0"><i class="bx bx-user-check text-info me-2"></i>{% trans "Người báo cáo sẽ được thông báo về quyết định" %}</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bx bx-x me-1"></i>{% trans "Hủy" %}
+                </button>
+                <form method="POST" action="/admin/reports/{{ report.id }}/dismiss/" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="bx bx-x me-1"></i>{% trans "Bỏ qua báo cáo" %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

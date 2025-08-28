@@ -22,16 +22,6 @@ def report_comment(request, comment_id):
         report, error = ReportService.create_report(request.user, comment, form.cleaned_data)
         if error:
             return JsonResponse({"success": False, "message": error}, status= HTTPStatus.BAD_REQUEST)
-        
-        admins = User.objects.filter(role=UserRole.ADMIN.value)
-        
-        for admin in admins:
-            NotificationService.create_notification(
-                user=admin,
-                title=_("Báo cáo mới"),
-                content=_("Bình luận của '%s' đã bị báo cáo.") % comment.user.username,
-                notification_type=NotificationTypeChoices.REPORT,
-            )
 
         return JsonResponse({
             "success": True,

@@ -16,11 +16,8 @@
     <!-- Chapter Header Card -->
     {% include "admin/includes/chapter_review_header.html" %}
     
-    {% comment %} {% if messages %}
-        <div class="messages">
-            {% show_messages messages %}
-        </div>
-    {% endif %} {% endcomment %}
+    <!-- Messages Display -->
+    {% include 'includes/messages.html' %}
     
     <!-- Rejection Reason -->
     {% if chapter.rejected_reason %}

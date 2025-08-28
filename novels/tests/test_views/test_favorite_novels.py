@@ -5,7 +5,7 @@ from novels.models import Novel, Favorite
 
 User = get_user_model()
 
-class NovelViewsTest(TestCase):
+class FavoriteNovelsViewTest(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(

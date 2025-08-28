@@ -55,6 +55,10 @@ class NotificationTypeChoices:
     LIKE = 'LIKE'
     REPORT = 'REPORT'
     SYSTEM = 'SYSTEM'
+    MENTION = 'MENTION'
+    EDIT = 'EDIT'
+    DELETE = 'DELETE'
+    UPDATE = 'UPDATE'
     
     CHOICES = (
         (COMMENT, _('Bình luận mới')),
@@ -63,6 +67,10 @@ class NotificationTypeChoices:
         (LIKE, _('Thích bình luận')),
         (REPORT, _('Báo cáo')),
         (SYSTEM, _('Hệ thống')),
+        (MENTION, _('Nhắc đến')),
+        (EDIT, _('Chỉnh sửa')),
+        (DELETE, _('Xóa')),
+        (UPDATE, _('Cập nhật')),
     )
 
 class ReportReasonChoices:
@@ -130,6 +138,9 @@ MIN_LATEST_CHAPTER = 1
 MAX_HOME_COMMENTS = 10  # Maximum comments to show on home page
 MAX_RANDOM_STRING_LENGTH = 10
 MAX_SESSION_REMEMBER = 2592000  # 30 days
+
+# View tracking constants
+VIEW_COUNT_SESSION_TIMEOUT = 3600  # 1 hour in seconds
 MAX_TIME_RETRY_CONNECTION = 30
 MAX_QUEUE_SIZE = 1000
 MAX_IMAGE_SIZE = 16 * 1024 * 1024  # 16MB
@@ -163,7 +174,7 @@ MAX_NOVEL_IMAGE_SIZE = 5 * 1024 * 1024  # 5MB
 PAGINATOR_TAG_LIST = 10  # Increased for better consistency
 PAGINATOR_COMMENT_LIST = 7
 PAGINATOR_COMMON_LIST = 10  # Increased for better consistency
-PAGINATOR_REVIEW_LIST = 10
+PAGINATOR_REVIEW_LIST = 3
 DEFAULT_PAGE_NUMBER = 1
 
 # Allowed image types for novel uploads

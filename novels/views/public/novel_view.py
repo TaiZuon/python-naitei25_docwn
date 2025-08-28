@@ -15,6 +15,7 @@ from novels.services import NovelService
 from novels.forms import NovelForm
 from django.core.paginator import Paginator
 from interactions.services import ReviewService
+from interactions.services.notification_service import NotificationService
 from constants import (
     ApprovalStatus, ProgressStatus, DATE_FORMAT_DMY, MAX_CHAPTER_LIST,
     MAX_CHAPTER_LIST_PLUS, DATE_FORMAT_DMYHI, SEARCH_RESULTS_LIMIT,
@@ -38,6 +39,9 @@ def novel_detail(request, novel_slug):
     if not novel_data:
         return redirect("novels:home")
     novel = get_object_or_404(Novel, slug=novel_slug)
+    
+    # Note: View count is only incremented when users read chapters, not on detail page view
+    
     is_favorited = False
     if request.user.is_authenticated:
         is_favorited = Favorite.objects.filter(user=request.user, novel=novel).exists()
@@ -161,6 +165,11 @@ class NovelUpdateView(LoginRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         """Handle form validation and save using service"""
+        # Store original values to check for significant changes
+        original_name = self.object.name
+        original_summary = self.object.summary
+        original_other_names = self.object.other_names
+        
         success, message = NovelService.update_novel_by_owner(
             novel=self.object,
             form=form,
@@ -168,11 +177,37 @@ class NovelUpdateView(LoginRequiredMixin, UpdateView):
         )
         
         if success:
+            # Check if there were significant changes that should notify favorited users
+            has_significant_changes = (
+                self.object.name != original_name or
+                self.object.summary != original_summary or
+                self.object.other_names != original_other_names
+            )
+            
+            if has_significant_changes:
+                self.notify_novel_updated(self.object)
+            
             messages.success(self.request, message)
             return redirect('novels:novel_detail', novel_slug=self.object.slug)
         else:
             messages.error(self.request, message)
             return self.form_invalid(form)
+    
+    def notify_novel_updated(self, novel):
+        """Notify users who favorited this novel about the update"""
+        favorites_qs = Favorite.objects.filter(novel=novel).select_related("user")
+        
+        for fav in favorites_qs:
+            if fav.user != novel.created_by:  # Don't notify the author themselves
+                NotificationService.create_notification(
+                    user=fav.user,
+                    title=_("Tiểu thuyết đã được cập nhật"),
+                    content=_("Tiểu thuyết '%(novel)s' mà bạn yêu thích đã được cập nhật.") % {
+                        'novel': novel.name
+                    },
+                    notification_type=NotificationTypeChoices.UPDATE,
+                    redirect_url=reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug})
+                )
 
     def get_success_url(self):
         return reverse_lazy('novels:novel_detail', kwargs={'novel_slug': self.object.slug})

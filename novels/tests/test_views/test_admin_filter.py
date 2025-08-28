@@ -9,8 +9,8 @@ from accounts.pipeline import User
 from novels.models import Novel, Volume, Chapter, Author, Tag
 from constants import DEFAULT_PAGE_NUMBER, ApprovalStatus, UserRole
 import warnings
-class NovelAdminViewTestCase(TestCase):
-    """Base test case for novel admin views"""
+class NovelAdminFilterTestCase(TestCase):
+    """Base test case for novel admin filter views"""
     
     def setUp(self):
         """Set up test data"""

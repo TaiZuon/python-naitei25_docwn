@@ -223,7 +223,7 @@ class ChapterServiceUpdateTests(ChapterServiceTestCase):
             username='admin',
             email='admin@example.com',
             password='password123',
-            role=UserRole.ADMIN.value
+            role=UserRole.WEBSITE_ADMIN.value
         )
         
         update_data = {'title': 'Admin Updated Chapter'}
@@ -246,7 +246,7 @@ class ChapterServiceApprovalTests(ChapterServiceTestCase):
             username='admin',
             email='admin@example.com',
             password='password123',
-            role=UserRole.ADMIN.value
+            role=UserRole.WEBSITE_ADMIN.value
         )
         
         self.chapter = Chapter.objects.create(
@@ -536,7 +536,7 @@ class ChapterServiceDeleteTests(ChapterServiceTestCase):
             username='admin',
             email='admin@example.com',
             password='password123',
-            role=UserRole.ADMIN.value
+            role=UserRole.WEBSITE_ADMIN.value
         )
     
     def test_soft_delete_chapter_by_owner(self):

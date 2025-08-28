@@ -130,6 +130,52 @@ class SSENotificationManager {
         const existingPopups = document.querySelectorAll('.notification-popup');
         existingPopups.forEach(popup => popup.remove());
         
+        // Get appropriate icon based on notification type
+        let iconClass = 'bx bx-bell';
+        let iconColor = '#4a7c59';
+        switch(notification.notification_type) {
+            case 'MENTION':
+                iconClass = 'bx bx-at';
+                iconColor = '#17a2b8';
+                break;
+            case 'COMMENT':
+                iconClass = 'bx bx-message';
+                iconColor = '#0d6efd';
+                break;
+            case 'REPLY':
+                iconClass = 'bx bx-reply';
+                iconColor = '#198754';
+                break;
+            case 'REVIEW':
+                iconClass = 'bx bx-star';
+                iconColor = '#ffc107';
+                break;
+            case 'LIKE':
+                iconClass = 'bx bx-heart';
+                iconColor = '#dc3545';
+                break;
+            case 'REPORT':
+                iconClass = 'bx bx-flag';
+                iconColor = '#fd7e14';
+                break;
+            case 'SYSTEM':
+                iconClass = 'bx bx-cog';
+                iconColor = '#6c757d';
+                break;
+            case 'EDIT':
+                iconClass = 'bx bx-edit';
+                iconColor = '#17a2b8';
+                break;
+            case 'DELETE':
+                iconClass = 'bx bx-trash';
+                iconColor = '#dc3545';
+                break;
+            case 'UPDATE':
+                iconClass = 'bx bx-refresh';
+                iconColor = '#198754';
+                break;
+        }
+        
         // Create popup notification
         const popup = document.createElement('div');
         popup.className = 'notification-popup';
@@ -160,7 +206,7 @@ class SSENotificationManager {
                     padding: 8px; 
                     flex-shrink: 0;
                 ">
-                    <i class="bx bx-bell" style="font-size: 18px; color: #4a7c59;"></i>
+                    <i class="${iconClass}" style="font-size: 18px; color: ${iconColor};"></i>
                 </div>
                 <div style="flex-grow: 1; min-width: 0;">
                     <div style="
@@ -597,13 +643,48 @@ class NotificationListManager {
             </div>
         `;
         
+        // Get appropriate icon based on notification type
+        let iconClass = 'bx bx-info-circle text-primary';
+        switch(notification.notification_type) {
+            case 'MENTION':
+                iconClass = 'bx bx-at text-info';
+                break;
+            case 'COMMENT':
+                iconClass = 'bx bx-message text-primary';
+                break;
+            case 'REPLY':
+                iconClass = 'bx bx-reply text-success';
+                break;
+            case 'REVIEW':
+                iconClass = 'bx bx-star text-warning';
+                break;
+            case 'LIKE':
+                iconClass = 'bx bx-heart text-danger';
+                break;
+            case 'REPORT':
+                iconClass = 'bx bx-flag text-warning';
+                break;
+            case 'SYSTEM':
+                iconClass = 'bx bx-cog text-secondary';
+                break;
+            case 'EDIT':
+                iconClass = 'bx bx-edit text-info';
+                break;
+            case 'DELETE':
+                iconClass = 'bx bx-trash text-danger';
+                break;
+            case 'UPDATE':
+                iconClass = 'bx bx-refresh text-success';
+                break;
+        }
+        
         return `
             <div class="dropdown-item notification-item ${unreadClass}" 
                 data-notification-id="${notification.id}"
                 data-redirect-url="${notification.redirect_url || '#'}">
                 <div class="d-flex align-items-start">
                     <div class="notification-icon me-2">
-                        <i class="bx bx-info-circle text-primary"></i>
+                        <i class="${iconClass}"></i>
                     </div>
                     <div class="notification-content flex-grow-1">
                         <div class="notification-title fw-bold">${this.escapeHtml(notification.title)}</div>

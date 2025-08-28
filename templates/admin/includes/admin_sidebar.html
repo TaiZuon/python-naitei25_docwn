@@ -84,6 +84,13 @@
             <span>{% trans "Artists" %}</span>
           </a>
         </li>
+        <li class="nav-item">
+          <a href="/admin/reports/" 
+             class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'report_list' %}active{% endif %}">
+             <i class='bx bx-flag'></i> 
+            <span>{% trans "Reports" %}</span>
+          </a>
+        </li>
       </ul>
     </li>
 
@@ -108,7 +115,7 @@
     </div>
 
     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-      <li><a class="dropdown-item" href="{% url 'accounts:profile' user_name|default:user.username %}">{% trans "Profile" %}</a></li>
+      <li><a class="dropdown-item" href="{% url 'accounts:profile' user.username %}">{% trans "Profile" %}</a></li>
       <li><hr class="dropdown-divider" /></li>
       <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">{% trans "Sign out" %}</a></li>
     </ul>

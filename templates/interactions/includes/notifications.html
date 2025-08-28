@@ -11,7 +11,7 @@
 
 <div class="dropdown-menu dropdown-menu-end notification-menu">
     <div class="dropdown-header d-flex justify-content-between align-items-center">
-        <h6 class="mb-0">{% trans "Thông báo" %}</h6>
+        <h6 class="mb-0 text-primary fw-bold">{% trans "Thông báo" %}</h6>
         {% if unread_notification_count > 0 %}
         <small class="text-muted">{{ unread_notification_count }} {% trans "chưa đọc" %}</small>
         {% endif %}
@@ -21,11 +21,33 @@
     <div class="notification-list" id="notificationList">
         {% if notifications %}
         {% for notification in notifications %}
-        <a href="{{ notification.redirect_url }}" class="dropdown-item notification-item {% if not notification.is_read %}unread{% endif %}" 
+        <a href="{{ notification.redirect_url|default:'#' }}" class="dropdown-item notification-item {% if not notification.is_read %}unread{% endif %}" 
            data-notification-id="{{ notification.id }}" style="text-decoration: none; color: inherit;">
             <div class="d-flex align-items-start">
                 <div class="notification-icon me-2">
-                    <i class="bx bx-info-circle text-primary"></i>
+                    {% if notification.type == 'MENTION' %}
+                        <i class="bx bx-at text-info"></i>
+                    {% elif notification.type == 'COMMENT' %}
+                        <i class="bx bx-message text-primary"></i>
+                    {% elif notification.type == 'REPLY' %}
+                        <i class="bx bx-reply text-success"></i>
+                    {% elif notification.type == 'REVIEW' %}
+                        <i class="bx bx-star text-warning"></i>
+                    {% elif notification.type == 'LIKE' %}
+                        <i class="bx bx-heart text-danger"></i>
+                    {% elif notification.type == 'REPORT' %}
+                        <i class="bx bx-flag text-warning"></i>
+                    {% elif notification.type == 'SYSTEM' %}
+                        <i class="bx bx-cog text-secondary"></i>
+                    {% elif notification.type == 'EDIT' %}
+                        <i class="bx bx-edit text-info"></i>
+                    {% elif notification.type == 'DELETE' %}
+                        <i class="bx bx-trash text-danger"></i>
+                    {% elif notification.type == 'UPDATE' %}
+                        <i class="bx bx-refresh text-success"></i>
+                    {% else %}
+                        <i class="bx bx-info-circle text-primary"></i>
+                    {% endif %}
                 </div>
                 <div class="notification-content flex-grow-1">
                     <div class="notification-title">{{ notification.title }}</div>

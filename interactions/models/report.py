@@ -78,7 +78,7 @@ class Report(models.Model):
 
     def __str__(self):
         target = self.comment or self.review
-        return _(f"Báo cáo từ {self.user} - {target} - {self.get_reason_display()}")
+        return f"Báo cáo từ {self.user} - {target} - {self.get_reason_display()}"
 
     def resolve(self, resolved_by, description=""):
         """Xử lý báo cáo"""

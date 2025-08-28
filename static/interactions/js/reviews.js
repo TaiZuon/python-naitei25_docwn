@@ -465,7 +465,9 @@ class NovelReviews {
     }
 
     async deleteReview(reviewId) {
-        if (!confirm(gettext('Bạn có chắc chắn muốn xóa đánh giá này?'))) {
+        // Show custom confirmation modal instead of browser alert
+        const confirmed = await this.showDeleteConfirmation();
+        if (!confirmed) {
             return;
         }
 
@@ -529,34 +531,30 @@ class NovelReviews {
     }
 
     showMessage(message, type = 'info') {
-        // Create toast notification
-        const toastHtml = `
-            <div class="toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="d-flex">
-                    <div class="toast-body">
-                        ${message}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
+        // Create alert notification to match Django messages style
+        const alertType = type === 'success' ? 'success' : 'danger';
+        const iconClass = type === 'success' ? 'bx bx-check-circle' : 'bx bx-error-circle';
+        
+        const alertHtml = `
+            <div class="alert alert-${alertType} alert-dismissible fade show" role="alert">
+                <i class="${iconClass} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         `;
         
-        // Add to toast container (create if doesn't exist)
-        if (!$('.toast-container').length) {
-            $('body').append('<div class="toast-container position-fixed top-0 end-0 p-3"></div>');
+        // Add to messages container (create if doesn't exist)
+        if (!$('.messages-container').length) {
+            $('body').prepend('<div class="messages-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1055; width: 90%; max-width: 500px;"></div>');
         }
         
-        const $toast = $(toastHtml);
-        $('.toast-container').append($toast);
+        const $alert = $(alertHtml);
+        $('.messages-container').append($alert);
         
-        // Show toast
-        const toast = new bootstrap.Toast($toast[0]);
-        toast.show();
-        
-        // Remove after hidden
-        $toast.on('hidden.bs.toast', function() {
-            $(this).remove();
-        });
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            $alert.alert('close');
+        }, 5000);
     }
 
     getCSRFToken() {
@@ -626,6 +624,55 @@ class NovelReviews {
                 <p>${gettext('Không thể tải đánh giá. Vui lòng thử lại sau.')}</p>
             </div>
         `);
+    }
+
+    showDeleteConfirmation() {
+        return new Promise((resolve) => {
+            // Create modal HTML
+            const modalHtml = `
+                <div class="modal fade" id="deleteReviewModal" tabindex="-1" aria-labelledby="deleteReviewModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="deleteReviewModalLabel">${gettext('Xác nhận xóa đánh giá')}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>${gettext('Bạn có chắc chắn muốn xóa đánh giá này không? Hành động này không thể hoàn tác.')}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${gettext('Hủy')}</button>
+                                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">${gettext('Xóa')}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            $('#deleteReviewModal').remove();
+            
+            // Add modal to body
+            $('body').append(modalHtml);
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('deleteReviewModal'));
+            modal.show();
+            
+            let isConfirmed = false;
+            
+            // Handle confirmation
+            $('#confirmDeleteBtn').on('click', function() {
+                isConfirmed = true;
+                modal.hide();
+            });
+            
+            // Handle modal close - resolve based on whether confirmed or not
+            $('#deleteReviewModal').on('hidden.bs.modal', function() {
+                $(this).remove();
+                resolve(isConfirmed);
+            });
+        });
     }
 }
 

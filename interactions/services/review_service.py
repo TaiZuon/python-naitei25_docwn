@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 from interactions.models import Review
 from interactions.forms import ReviewForm
 from novels.models import Novel
+from .rating_calculation_service import RatingCalculationService
 from constants import (
     PAGINATOR_REVIEW_LIST,
     MIN_RATE,
@@ -113,7 +114,10 @@ class ReviewService:
 
         form = ReviewForm(data, user=user, novel=novel)
         if form.is_valid():
-            return form.save()
+            review = form.save()
+            # Recalculate novel rating after creating review
+            RatingCalculationService.calculate_novel_rating(novel)
+            return review
         else:
             return form.errors
 
@@ -143,6 +147,10 @@ class ReviewService:
         review.rating = rating_value
         review.content = content.strip()
         review.save()
+        
+        # Recalculate novel rating after editing review
+        RatingCalculationService.calculate_novel_rating(novel)
+        
         return review, "ok"
 
     @staticmethod
@@ -150,6 +158,10 @@ class ReviewService:
         novel = get_object_or_404(Novel, slug=novel_slug, deleted_at__isnull=True)
         review = get_object_or_404(Review, pk=review_id, novel=novel, is_active=True)
         review.delete()
+        
+        # Recalculate novel rating after deleting review
+        RatingCalculationService.calculate_novel_rating(novel)
+        
         return True
     
     @staticmethod

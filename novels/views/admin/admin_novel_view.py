@@ -132,14 +132,21 @@ def novel_request_detail(request, slug):
 def admin_approve_novel(request, slug):
     """Approve novel using service"""
     novel = NovelService.approve_novel(slug)
-    redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug})
     
     if novel:
-        NotificationService.create_notification(
+        redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug})
+        notification = NotificationService.create_notification(
             user=novel.created_by,
             title=_("Truyện của bạn đã được duyệt"),
             content=_("Truyện '%(title)s' của bạn đã được duyệt.") % {"title": novel.name},
             notification_type=NotificationTypeChoices.SYSTEM,
+            redirect_url=redirect_url,
+        )
+        
+        # Send real-time notification
+        async_to_sync(send_notification_to_user)(
+            user_id=novel.created_by.id,
+            notification=notification,
             redirect_url=redirect_url,
         )
 
@@ -155,15 +162,22 @@ def admin_reject_novel(request, slug):
     """Reject novel using service"""
     reason = request.POST.get('reason')
     novel = NovelService.reject_novel(slug, reason)
-    redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug})
 
     reason_text = _("Lý do: %(reason)s") % {"reason": reason} if reason else ""
     if novel:
-        NotificationService.create_notification(
+        redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug})
+        notification = NotificationService.create_notification(
             user=novel.created_by,
             title=_("Truyện của bạn bị từ chối"),
             content=_("Truyện '%(title)s' của bạn đã bị từ chối. '%(reason_text)s'") % {"title": novel.name, "reason_text": reason_text},
             notification_type=NotificationTypeChoices.SYSTEM,
+            redirect_url=redirect_url,
+        )
+        
+        # Send real-time notification
+        async_to_sync(send_notification_to_user)(
+            user_id=novel.created_by.id,
+            notification=notification,
             redirect_url=redirect_url,
         )
         
@@ -181,11 +195,17 @@ def admin_delete_novel(request, slug):
     if novel:
 
         # Tạo notification cho tác giả
-        NotificationService.create_notification(
+        notification = NotificationService.create_notification(
             user=novel.created_by,
             title=_("Truyện của bạn đã bị xóa"),
             content=_("Truyện '%(title)s' của bạn đã bị xóa bởi admin.") % {"title": novel.name},
             notification_type=NotificationTypeChoices.SYSTEM,
+        )
+        
+        # Send real-time notification
+        async_to_sync(send_notification_to_user)(
+            user_id=novel.created_by.id,
+            notification=notification,
         )
 
         messages.success(request, _("Tiểu thuyết đã được xóa thành công."))

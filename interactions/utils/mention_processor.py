@@ -2,6 +2,8 @@
 import re
 from django.contrib.auth import get_user_model
 from django.template.loader import render_to_string
+from django.utils.translation import gettext_lazy as _
+from django.urls import reverse
 
 User = get_user_model()
 
@@ -38,6 +40,9 @@ class MentionProcessor:
     @staticmethod
     def process_mentions(content, comment, sender):
         """Xử lý mentions: tạo thông báo và highlight"""
+        from interactions.services import NotificationService
+        from constants import NotificationTypeChoices
+        
         usernames = MentionProcessor.extract_mentions(content)
         
         if usernames:
@@ -46,9 +51,20 @@ class MentionProcessor:
             # Tạo thông báo cho những users được mention
             for user in mentioned_users:
                 if user != sender:  # Không gửi thông báo cho chính mình
-                    # TODO: Tạo notification cho user được mention
-                    # Có thể implement sau khi có notification system
-                    pass
+                    # Tạo notification cho user được mention
+                    novel = comment.novel
+                    redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + f"#comment-{comment.id}"
+                    
+                    NotificationService.create_notification(
+                        user=user,
+                        title=_("Bạn được nhắc đến trong bình luận"),
+                        content=_("%(sender)s đã nhắc đến bạn trong bình luận trên tiểu thuyết '%(novel)s'") % {
+                            'sender': sender.username,
+                            'novel': novel.name
+                        },
+                        notification_type=NotificationTypeChoices.MENTION,
+                        redirect_url=redirect_url,
+                    )
         
         # Trả về content đã được highlight
         return MentionProcessor.highlight_mentions(content)

@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link href="{% static 'novels/css/bootstrap.min.css' %}" rel="stylesheet" />
     <link href="{% static 'novels/css/style.css' %}" rel="stylesheet" />
+    <link href="{% static 'novels/css/messages.css' %}" rel="stylesheet" />
     <link 
       href="{% static 'novels/css/fontawesome.all.min.css' %}"
       rel="stylesheet"
@@ -35,11 +36,9 @@
       {% include 'admin/includes/navbar.html' %}
       
       <!-- Messages Display -->
-      {% if messages %}
-        <div class="my-3">
-          {% show_messages messages dismissible=True show_icons=False %}
-        </div>
-      {% endif %}
+      <div class="my-3">
+        {% include 'includes/messages.html' %}
+      </div>
       
       <div class="content__container my-5">
         {% block content %} {% endblock %}

@@ -10,7 +10,7 @@
       {% for card in new_novels|slice:":11" %}
         {% include 'novels/includes/card4.html' %}
       {% endfor %}
-      <a class="more__card" href="/novels/new/">
+      <a class="more__card" href="{% url 'novels:new_novels' %}">
         <img src="{% static 'novels/images/more.png' %}" alt="Book Cover" class="more__card-image">
         <div class="more__card-overlay">
           <i class='bx bx-arrow-right-circle more__card-icon'></i>

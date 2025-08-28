@@ -8,6 +8,7 @@
     {% load static %}
     <link href="{% static 'novels/css/bootstrap.min.css' %}" rel="stylesheet" />
     <link rel="stylesheet" href="{% static 'accounts/css/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'novels/css/messages.css' %}" />
     <link href="{% static 'boxicons/css/boxicons.min.css' %}" rel="stylesheet" />
     <link href="{% static 'boxicons/css/transformations.min.css' %}" rel="stylesheet" />
     {% block extra_css %}{% endblock %}
@@ -24,11 +25,9 @@
         {% endif %}
     </div>
 
-    {% if messages %}
-        <div class="container mt-3">
-            {% show_messages messages dismissible=True show_icons=False %}
-        </div>
-    {% endif %}
+    <div class="container mt-3">
+        {% include 'includes/messages.html' %}
+    </div>
     {% block content %}{% endblock %}
     
     <script src="{% static 'novels/js/jquery.min.js' %}"></script>

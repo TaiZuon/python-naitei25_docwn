@@ -49,7 +49,7 @@
             </a>
           </li>
           <li>
-            <a href="{% url 'accounts:profile' user_name|default:user.username %}" class="menu-item">
+            <a href="{% url 'accounts:profile' user.username %}" class="menu-item">
               <i class="bx bx-user-circle"></i>
               <span>{% trans "Trang cá nhân" %}</span>
             </a>

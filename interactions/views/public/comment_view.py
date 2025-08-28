@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from asgiref.sync import async_to_sync
 from interactions.models import Comment
 from interactions.forms.comment_form import CommentForm
+from interactions.utils import MentionProcessor
 
 from common.utils import send_notification_to_user
 from novels.models import Novel
@@ -47,12 +48,18 @@ def add_comment(request, novel_slug):
         parent_comment = Comment.objects.filter(id=parent_id).first() if parent_id else None
         
         if form.is_valid():
+            comment_content = form.cleaned_data['content']
+            
+            # Tạo comment trước
             comment = Comment.objects.create(
                 novel=novel,
                 user=request.user,
-                content=form.cleaned_data['content'],
+                content=comment_content,
                 parent_comment=parent_comment
             )
+            
+            # Xử lý mentions và gửi thông báo
+            MentionProcessor.process_mentions(comment_content, comment, request.user)
             
             redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + f"#comment-container"
 
@@ -97,7 +104,40 @@ def add_comment(request, novel_slug):
 @login_required
 def delete_comment(request, comment_id):
     comment = get_object_or_404(Comment, id=comment_id, user=request.user)
+    novel = comment.novel
+    redirect_url = reverse("novels:novel_detail", kwargs={"novel_slug": novel.slug}) + f"#comment-container"
+    
+    # Store information before deactivating comment
+    parent_comment = comment.parent_comment
+    
     comment.is_active = False
     comment.save()
+    
+    # Notify novel author when comment is deleted (but not if they deleted their own comment)
+    if request.user != novel.created_by:
+        NotificationService.create_notification(
+            user=novel.created_by,
+            title=_("Bình luận đã được xóa"),
+            content=_("%(user)s đã xóa bình luận trên tiểu thuyết '%(novel)s'.") % {
+                'user': request.user.username,
+                'novel': novel.name
+            },
+            notification_type=NotificationTypeChoices.DELETE,
+            redirect_url=redirect_url,
+        )
+    
+    # Notify parent comment author when reply is deleted (but not if they deleted their own reply)
+    if parent_comment and request.user != parent_comment.user and parent_comment.user != novel.created_by:
+        NotificationService.create_notification(
+            user=parent_comment.user,
+            title=_("Phản hồi đã được xóa"),
+            content=_("%(user)s đã xóa phản hồi cho bình luận của bạn trên tiểu thuyết '%(novel)s'.") % {
+                'user': request.user.username,
+                'novel': novel.name
+            },
+            notification_type=NotificationTypeChoices.DELETE,
+            redirect_url=redirect_url,
+        )
+    
     return JsonResponse({"success": True, "id": comment_id})
 

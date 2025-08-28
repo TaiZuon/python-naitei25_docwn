@@ -7,7 +7,6 @@ from constants import (
     UserRole,
 )
 from common.decorators import website_admin_required
-from novels.fake_data import getNewNovels, top_novels_this_month, new_novels,authors
 
 @website_admin_required
 def Admin(request):
@@ -29,11 +28,34 @@ def Admin(request):
 
 @website_admin_required
 def Dashboard(request):
-    labels, data = getNewNovels()
-    
-    # Get real data from database instead of fake data
-    from django.db.models import Count
+    # Get real statistical data from database
+    from django.db.models import Count, Sum
     from datetime import datetime, timedelta
+    from accounts.models import User
+    
+    # Get registration statistics for the last 30 days
+    today = datetime.now().date()
+    labels = []
+    user_data = []
+    novel_data = []
+    
+    for i in range(29, -1, -1):
+        day = today - timedelta(days=i)
+        labels.append(day.strftime("%d/%m"))
+        
+        # Count users registered on this day
+        users_count = User.objects.filter(
+            role=UserRole.USER.value,
+            date_joined__date=day
+        ).count()
+        user_data.append(users_count)
+        
+        # Count novels created on this day
+        novels_count = Novel.objects.filter(
+            created_at__date=day,
+            approval_status=ApprovalStatus.APPROVED.value
+        ).count()
+        novel_data.append(novels_count)
     
     # Top novels this month by view count
     current_month = datetime.now().replace(day=1)
@@ -48,7 +70,6 @@ def Dashboard(request):
     ).order_by('-created_at')[:5]
     
     # Top authors by novel count and total views
-    from django.db.models import Sum
     top_authors = Novel.objects.filter(
         approval_status=ApprovalStatus.APPROVED.value,
         author__isnull=False
@@ -57,10 +78,24 @@ def Dashboard(request):
         total_views=Sum('view_count')
     ).order_by('-total_views')[:5]
     
+    # Calculate statistics
+    total_users_this_month = User.objects.filter(
+        role=UserRole.USER.value,
+        date_joined__gte=current_month
+    ).count()
+    
+    total_novels_this_month = Novel.objects.filter(
+        approval_status=ApprovalStatus.APPROVED.value,
+        created_at__gte=current_month
+    ).count()
+    
     return render(request, 'admin/pages/dashboard_admin.html', {
         'labels': labels,
-        'data': data,
+        'user_data': user_data,
+        'novel_data': novel_data,
         'top_novels': top_novels,
         'new_novels': new_novels,
         'top_authors': top_authors,
+        'total_users_this_month': total_users_this_month,
+        'total_novels_this_month': total_novels_this_month,
     })

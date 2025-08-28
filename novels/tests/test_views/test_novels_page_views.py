@@ -6,7 +6,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 
-class NovelViewsTest(TestCase):
+class NovelPageViewsTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         for i in range(20):

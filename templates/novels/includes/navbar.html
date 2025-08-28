@@ -2,7 +2,7 @@
 
 <nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top">
   <div class="container-fluid">
-    <a class="navbar-brand" href="/novels/"> {% trans "DOCWN" %}</a>
+    <a class="navbar-brand" href="{% url 'novels:home' %}"> {% trans "DOCWN" %}</a>
     <button
       class="navbar-toggler"
       type="button"
@@ -17,7 +17,7 @@
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="/novels/"
+          <a class="nav-link active" aria-current="page" href="{% url 'novels:home' %}"
             >{% trans "Trang chủ" %}</a
           >
         </li>
@@ -33,7 +33,7 @@
             class="form-control me-2"
             type="search"
             name="q"
-            placeholder="Tìm kiếm..."
+            placeholder="{% trans "Tìm kiếm..." %}"
             aria-label="Search"
             value="{{ request.GET.q }}"
           />
@@ -102,12 +102,31 @@
 
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
-              <div class="dropdown-item mode" id="toggleThemeBtn">
-                <i class="bx bx-moon-star"></i>
-                <p>{% trans "Dark" %}</p>
-              </div>
+                <div class="dropdown-item mode" id="toggleThemeBtn">
+                    <i class="bx bx-moon-star"></i>
+                    <p>{% trans "Dark" %}</p>
+                </div>
             </li>
-          </ul>
+        
+            <li>
+              <li>
+                <form action="{% url 'set_language' %}" method="post" class="dropdown-item text-center p-0 m-0">
+                    {% csrf_token %}
+                    {% get_current_language as LANGUAGE_CODE %}
+                    <input type="hidden" name="language" value="{% if LANGUAGE_CODE == 'vi' %}en{% else %}vi{% endif %}">
+                    <button type="submit" class="border-0 w-100 py-2 bg-transparent">
+                        {% if LANGUAGE_CODE == 'vi' %}
+                            Tiếng Anh
+                        {% else %}
+                            Vietnamese
+                        {% endif %}
+                    </button>
+                </form>
+            </li>
+            
+            </li>
+        </ul>
+        
         </div>
       </div>
     </div>
