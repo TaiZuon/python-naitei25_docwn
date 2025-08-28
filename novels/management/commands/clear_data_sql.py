@@ -35,14 +35,17 @@ class Command(BaseCommand):
             cursor = connection.cursor()
             
             try:
-                # Disable foreign key checks for MySQL
-                cursor.execute("SET FOREIGN_KEY_CHECKS = 0;")
+                # Detect database backend
+                db_vendor = connection.vendor
                 
-                # Get all tables except django system tables
-                cursor.execute("SHOW TABLES;")
-                tables = cursor.fetchall()
+                if db_vendor == 'mysql':
+                    # MySQL approach
+                    cursor.execute("SET FOREIGN_KEY_CHECKS = 0;")
+                elif db_vendor == 'postgresql':
+                    # PostgreSQL approach - disable triggers temporarily
+                    cursor.execute("SET session_replication_role = 'replica';")
                 
-                # Tables to clear (in order)
+                # Tables to clear (in dependency order)
                 tables_to_clear = [
                     'interactions_comment',
                     'interactions_review', 
@@ -66,20 +69,30 @@ class Command(BaseCommand):
                 # Clear tables
                 for table in tables_to_clear:
                     try:
-                        cursor.execute(f"DELETE FROM {table};")
+                        if db_vendor == 'postgresql':
+                            cursor.execute(f"TRUNCATE TABLE {table} RESTART IDENTITY CASCADE;")
+                        else:
+                            cursor.execute(f"DELETE FROM {table};")
                         self.stdout.write(f'Cleared table: {table}')
                     except Exception as e:
                         self.stdout.write(f'Could not clear {table}: {e}')
                 
                 # Clear users but keep superusers
-                cursor.execute("DELETE FROM accounts_user WHERE is_superuser = 0;")
+                cursor.execute("DELETE FROM accounts_user WHERE is_superuser = false;")
                 self.stdout.write('Cleared non-superuser accounts')
                 
-                # Re-enable foreign key checks
-                cursor.execute("SET FOREIGN_KEY_CHECKS = 1;")
+                # Re-enable constraints
+                if db_vendor == 'mysql':
+                    cursor.execute("SET FOREIGN_KEY_CHECKS = 1;")
+                elif db_vendor == 'postgresql':
+                    cursor.execute("SET session_replication_role = 'origin';")
                 
             except Exception as e:
-                cursor.execute("SET FOREIGN_KEY_CHECKS = 1;")  # Re-enable even on error
+                # Re-enable constraints even on error
+                if db_vendor == 'mysql':
+                    cursor.execute("SET FOREIGN_KEY_CHECKS = 1;")
+                elif db_vendor == 'postgresql':
+                    cursor.execute("SET session_replication_role = 'origin';")
                 raise e
         
         self.stdout.write(

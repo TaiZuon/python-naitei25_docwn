@@ -63,6 +63,30 @@ class Command(BaseCommand):
             help='Average number of chapters per novel'
         )
         parser.add_argument(
+            '--reviews-per-user',
+            type=int,
+            default=5,
+            help='Average number of reviews per user'
+        )
+        parser.add_argument(
+            '--comments-per-user',
+            type=int,
+            default=5,
+            help='Average number of comments per user'
+        )
+        parser.add_argument(
+            '--max-reviews',
+            type=int,
+            default=500,
+            help='Maximum total reviews to create'
+        )
+        parser.add_argument(
+            '--max-comments',
+            type=int,
+            default=500,
+            help='Maximum total comments to create'
+        )
+        parser.add_argument(
             '--clear',
             action='store_true',
             help='Clear existing data before seeding'
@@ -80,7 +104,7 @@ class Command(BaseCommand):
             self.create_tags(options['tags'])
             self.create_novels(options['novels'])
             self.create_volumes_and_chapters(options['chapters_per_novel'])
-            self.create_interactions()
+            self.create_interactions(options)
             self.calculate_novel_ratings()
             self.calculate_word_counts()
             
@@ -637,13 +661,12 @@ class Command(BaseCommand):
         
         return content
 
-    def create_interactions(self):
+    def create_interactions(self, options):
         """Create reviews, comments, favorites, and reading history"""
         self.stdout.write('Creating interactions...')
         
         users = list(User.objects.filter(is_active=True))
-        novels = list(Novel.objects.filter(approval_status=ApprovalStatus.APPROVED.value))
-        chapters = list(Chapter.objects.filter(approved=True, is_hidden=False))
+        novels = list(Novel.objects.all())
         
         if not users or not novels:
             self.stdout.write('No users or novels to create interactions for')
@@ -688,7 +711,11 @@ class Command(BaseCommand):
         }
         
         # Create more reviews per novel for better rating calculation
-        for _ in range(min(500, len(users) * 5)):  # Increased review count
+        max_reviews = options.get('max_reviews', 500)
+        reviews_per_user = options.get('reviews_per_user', 5)
+        review_count = min(max_reviews, len(users) * reviews_per_user)
+        
+        for _ in range(review_count):
             user = random.choice(users)
             novel = random.choice(novels)
             
@@ -740,7 +767,11 @@ class Command(BaseCommand):
             "Dialogue giữa các nhân vật rất natural. Không bị gượng gạo hay cứng nhắc."
         ]
         
-        for _ in range(min(500, len(users) * 5)):
+        max_comments = options.get('max_comments', 500)
+        comments_per_user = options.get('comments_per_user', 5)
+        comment_count = min(max_comments, len(users) * comments_per_user)
+        
+        for _ in range(comment_count):
             user = random.choice(users)
             novel = random.choice(novels)
             
@@ -888,6 +919,7 @@ class Command(BaseCommand):
         Favorite.objects.bulk_create(favorites, ignore_conflicts=True)
         
         # Create reading history
+        chapters = list(Chapter.objects.filter(approved=True))
         if chapters:
             histories = []
             for user in users:
